@@ -8,11 +8,12 @@ public record PlanResponse(
         UUID id,
         String name,
         BigDecimal priceAmount,
+        String currency,
         BillingPeriod billingPeriod,
         Instant createdAt
 ) {
     public static PlanResponse from(Plan plan) {
         return new PlanResponse(plan.getId(), plan.getName(),
-                plan.getPriceAmount(), plan.getBillingPeriod(), plan.getCreatedAt());
+                plan.getPriceAmount(), plan.getCurrency(), plan.getBillingPeriod(), plan.getCreatedAt());
     }
 }

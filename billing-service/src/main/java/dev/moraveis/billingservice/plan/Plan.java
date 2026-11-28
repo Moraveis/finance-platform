@@ -44,6 +44,9 @@ public class Plan {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Version
+    private Long version;
+
     public Plan(String name, BigDecimal priceAmount, String currency, BillingPeriod billingPeriod) {
         this.name = name;
         this.priceAmount = priceAmount;

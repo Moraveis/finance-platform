@@ -1,5 +1,6 @@
 package dev.moraveis.billingservice.plan;
 
+import jakarta.transaction.Transactional;
 import lombok.NonNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +29,7 @@ public class PlanService {
         return planRepository.findById(id).orElseThrow(() -> new PlanNotFoundException("Plan with id " + id + " not found"));
     }
 
+    @Transactional(rollbackOn = Exception.class)
     public PlanResponse createPlan(CreatePlanRequest request) {
         return PlanResponse.from(planRepository.saveAndFlush(new Plan(request.name(), request.priceAmount(), request.currency(), request.billingPeriod())));
     }
