@@ -22,7 +22,7 @@ public class CustomerController {
     }
 
     @GetMapping(path = "/{id}")
-    public CustomerResponse findById(@PathVariable UUID id) {
+    public CustomerResponse findById(@PathVariable("id") UUID id) {
         return customerService.findById(id);
     }
 
