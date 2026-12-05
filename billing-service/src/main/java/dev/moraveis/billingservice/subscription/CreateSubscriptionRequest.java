@@ -1,11 +1,11 @@
 package dev.moraveis.billingservice.subscription;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.UUID;
 
 public record CreateSubscriptionRequest(
-        @NotBlank UUID customerId,
-        @NotBlank UUID planId
+        @NotNull UUID customerId,
+        @NotNull UUID planId
 ) {
 }

@@ -5,6 +5,8 @@ import dev.moraveis.billingservice.customer.EmailAlreadyExistsException;
 import dev.moraveis.billingservice.plan.PlanNotFoundException;
 import dev.moraveis.billingservice.subscription.ActiveSubscriptionExistsException;
 import dev.moraveis.billingservice.subscription.CurrencyConversionException;
+import dev.moraveis.billingservice.subscription.SubscriptionNotFoundException;
+import dev.moraveis.billingservice.subscription.SubscriptionRenewException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
@@ -36,8 +38,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return handleExceptionInternal(ex, problem, headers, status, request);
     }
 
-    @ExceptionHandler(EmailAlreadyExistsException.class)
-    public ProblemDetail handleEmailAlreadyExists(EmailAlreadyExistsException ex, HttpServletRequest request) {
+    @ExceptionHandler(ActiveSubscriptionExistsException.class)
+    public ProblemDetail handleActiveSubscriptionExists(ActiveSubscriptionExistsException ex, HttpServletRequest request) {
         log.warn("Customer already has an active subscription");
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Customer already has an active subscription.");
         problem.setTitle("Customer already has an active subscription");
@@ -45,8 +47,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(ActiveSubscriptionExistsException.class)
-    public ProblemDetail handleActiveSubscriptionExists(ActiveSubscriptionExistsException ex, HttpServletRequest request) {
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ProblemDetail handleEmailAlreadyExists(EmailAlreadyExistsException ex, HttpServletRequest request) {
         log.warn("Duplicate email rejected");
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Email already exists.");
         problem.setTitle("Email already exists");
@@ -54,7 +56,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler({CustomerNotFoundException.class, PlanNotFoundException.class, ActiveSubscriptionExistsException.class})
+    @ExceptionHandler({CustomerNotFoundException.class, PlanNotFoundException.class, SubscriptionNotFoundException.class})
     public ProblemDetail handleEntityNotFoundException(RuntimeException ex, HttpServletRequest request) {
         log.info(ex.getMessage());
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
@@ -70,6 +72,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problemDetail;
     }
 
+    @ExceptionHandler(SubscriptionRenewException.class)
+    public ProblemDetail handleSubscriptionRenewException(SubscriptionRenewException ex, HttpServletRequest request) {
+        log.info(ex.getMessage());
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problemDetail.setInstance(URI.create(request.getRequestURI()));
+        return problemDetail;
+    }
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleException(Exception exception, HttpServletRequest request) {

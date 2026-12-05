@@ -4,7 +4,11 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
 
 import java.util.UUID;
 
@@ -29,8 +33,10 @@ public class SubscriptionController {
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public SubscriptionResponse createSubscription(@Valid @RequestBody CreateSubscriptionRequest request) {
-        return subscriptionService.createSubscription(request);
+    public ResponseEntity<SubscriptionResponse> createSubscription(@Valid @RequestBody CreateSubscriptionRequest request) {
+        SubscriptionResponse subscription = subscriptionService.createSubscription(request);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(subscription.id()).toUri();
+        return ResponseEntity.created(location).body(subscription);
     }
 
     @PostMapping(path = "/{id}/cancel")
